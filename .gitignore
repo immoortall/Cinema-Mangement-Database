@@ -1,0 +1,22 @@
+# Local credentials. Keep the example templates in source control.
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.*.example
+
+# Dependencies, generated output, and logs.
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+tmp/
+**/tmp/
+npm-debug.log*
+*.log
+
+# Private Oracle wallet and key material.
+**/wallet/
+**/wallets/
+*.pem
+*.key

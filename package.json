@@ -1,0 +1,20 @@
+{
+  "name": "cinema-management-database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oracle-backed cinema platform for movie discovery, showtime management, seat selection, ticket pricing, and bookings, with staff tools and localized film metadata.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "oracledb": "^6.10.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
