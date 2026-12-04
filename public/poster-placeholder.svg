@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750" role="img" aria-label="بوستر فيلم">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#302326"/>
+      <stop offset="1" stop-color="#121212"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#e94555" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#e94555" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="750" fill="url(#bg)"/>
+  <rect width="500" height="750" fill="url(#glow)"/>
+  <circle cx="250" cy="330" r="74" fill="none" stroke="#f15b63" stroke-opacity=".72" stroke-width="3"/>
+  <path d="M222 302h56v56h-56z" fill="none" stroke="#f15b63" stroke-opacity=".72" stroke-width="3" transform="rotate(45 250 330)"/>
+  <text x="250" y="490" fill="#f5f2ea" fill-opacity=".82" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="7">CINEMA</text>
+  <text x="250" y="535" fill="#f15b63" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="5">MASHHAD</text>
+</svg>

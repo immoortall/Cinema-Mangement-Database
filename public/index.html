@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10100f" />
+  <meta name="description" content="اكتشف الأفلام وقارن عروض السينمات في مكان واحد." />
+  <title>مشهد — اكتشف السينما</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="مشهد، الرئيسية"><span class="brand-mark">م</span><span>مشهد<span class="brand-dot">.</span><small>CINEMA, CURATED</small></span></a>
+      <div class="nav-label">القائمة</div>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#home" data-page="home" class="nav-link active"><span class="nav-icon">⌂</span>الرئيسية</a>
+        <a href="#discover" data-page="discover" class="nav-link"><span class="nav-icon">◉</span>اكتشف الأفلام</a>
+        <a href="#cinemas" data-page="cinemas" class="nav-link"><span class="nav-icon">▤</span>السينمات</a>
+        <a href="#bookings" data-page="bookings" class="nav-link" data-nav-role="customer"><span class="nav-icon">▣</span>حجوزاتي</a>
+        <a href="#favorites" data-page="favorites" class="nav-link" data-nav-role="customer"><span class="nav-icon">♡</span>قائمتي</a>
+        <a href="#settings" data-page="settings" class="nav-link"><span class="nav-icon">⚙</span>الإعدادات</a>
+        <a href="#admin" data-page="admin" class="nav-link" data-nav-role="employee" hidden><span class="nav-icon">▦</span>لوحة الموظف</a>
+        <a href="#employee-add-movie" data-page="employee-add-movie" class="nav-link" data-nav-role="employee" hidden><span class="nav-icon">＋</span>إضافة فيلم وعرض</a>
+      </nav>
+      <div class="sidebar-bottom"></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-brand" id="mobile-menu" aria-label="القائمة">☰</button>
+        <div class="breadcrumbs"><span>اكتشف</span><b>/</b><strong id="page-title">الرئيسية</strong></div>
+        <div class="topbar-actions"><label class="search-box"><span>⌕</span><input id="global-search" placeholder="ابحث عن فيلم، تصنيف..." autocomplete="off"/><kbd>⌘ K</kbd></label><button class="language-toggle" id="tmdb-language-toggle" type="button" role="switch" aria-checked="false" aria-label="لغة بيانات الأفلام في TMDB: العربية" title="تغيير لغة بيانات الأفلام في TMDB"><span class="language-code">AR</span><span class="language-track"><i></i></span></button><button class="avatar" title="الملف الشخصي" data-go="profile">ع</button></div>
+      </header>
+      <div id="notice" class="notice" role="status"></div>
+      <section id="view" aria-live="polite"></section>
+      <footer class="footer"><span>© 2026 مشهد</span><span>اختر فيلمك واستمتع بتجربة سينمائية مميزة.</span></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+  <script src="/app-enhancements.js" defer></script>
+</body>
+</html>
