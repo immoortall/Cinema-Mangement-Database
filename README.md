@@ -10,13 +10,56 @@ This university project combines a cinema discovery and booking website with sta
 
 Oracle is the source of truth for the local movie catalogue, cinemas, halls, showtimes, seats, customers, employees, and bookings. TMDB supplies localized film artwork, descriptions, and trailers for matching local titles. MDBList supplies external source ratings. External API results do not add films to the Oracle catalogue.
 
-### Features
+### Key Features
 
 - Browse and filter the films stored in Oracle.
 - View localized TMDB posters, backdrops, descriptions, and trailers, plus MDBList ratings.
 - Compare cinema showtimes and ticket prices, view seat availability, book a seat, and cancel eligible bookings.
 - Let employees add films and schedule screenings with a cinema, hall, date range, time, and ticket price.
 - Keep customer bookings, seat availability, and cinema data in Oracle.
+
+### Database Design
+
+The application uses a relational Oracle database. Each main concept is represented by its own table: `Cinemas`, `Employees`, `Cinema_Halls`, `Hall_Seats`, `Movies`, `Customers`, `Showtimes`, and `Bookings`. Primary keys identify records, and foreign keys connect records that belong together. Oracle remains the authoritative source for the local catalogue and all booking operations; TMDB and MDBList are used only to enrich the display with external movie information and ratings.
+
+### ER Diagram
+
+The conceptual model is documented with a Chen-style Entity–Relationship Diagram. Rectangles represent entities, diamonds represent relationships, and ovals represent attributes. Underlined attributes are primary keys; relationship labels show cardinality.
+
+![Cinema Management Database Chen ER Diagram](ER%20Digram/cinema-management-chen-er-diagram.png)
+
+### Table Relationships
+
+- One cinema can have many employees and many halls; each employee and hall belongs to one cinema.
+- One hall can contain many seats and host many showtimes; each seat and showtime belongs to one hall.
+- One movie can have many showtimes; each showtime is for one movie in one hall at a scheduled date and time.
+- One customer can make many bookings, and one showtime can have many bookings. Each booking refers to one seat in the hall used by that showtime.
+- The seat and showtime relationships are constrained together so a booking cannot use a seat from a different hall. A unique rule allows only one active booking for a seat in a particular showtime. Cancelled bookings remain in the table as history and release the seat.
+
+### Normalization Process
+
+The schema follows relational normalization principles to reduce duplicated facts and update anomalies:
+
+1. **First Normal Form (1NF):** each row represents one record and each column stores a single value. Seats and showtimes are stored as rows rather than as lists inside a cinema or movie record.
+2. **Second Normal Form (2NF):** non-key attributes describe the record identified by that table's primary key. The design uses record identifiers such as `Cinema_ID`, `Movie_ID`, and `Showtime_ID` to keep each entity's attributes together.
+3. **Third Normal Form (3NF):** details are stored with the entity they describe and related through keys. For example, a cinema name is stored in `Cinemas`, while an employee refers to the cinema through `Cinema_ID`.
+
+Two booking fields are intentionally retained for operational integrity: `Bookings.Ticket_Price` records the price charged at booking time, and `Bookings.Hall_ID` participates in a composite foreign-key rule that ensures the selected seat belongs to the showtime's hall. This preserves booking history and prevents invalid seat assignments.
+
+### SQL Queries
+
+The browser sends requests to the Node.js API; it does not connect to Oracle directly. The server uses the `oracledb` driver and `connection.execute()` to run SQL. 
+
+```sql
+SELECT * FROM Movies;
+SELECT * FROM Cinemas;
+SELECT * FROM Showtimes;
+
+SELECT Movie_Name AS Film_Title FROM Movies;
+SELECT Cinema_Name AS Cinema, City AS City_Name FROM Cinemas;
+SELECT Showtime_ID AS Screening_Number, Ticket_Price AS Ticket_Cost FROM Showtimes;
+```
+
 
 ### Technology
 
@@ -86,8 +129,10 @@ The password field is present for the university demo, but passwords are not val
 ### Project documents
 
 - [Chen ER diagram (SVG)](ER%20Digram/cinema-management-chen-er-diagram.svg) · [PNG](ER%20Digram/cinema-management-chen-er-diagram.png)
-- [Project report (English)](reports/Cinema_Management_Database_Project_Report.pdf)
-- [Project report (Arabic)](reports/Cinema_Management_Database_Project_Report_AR.pdf)
+- [Project report (English), PDF](reports/Cinema_Management_Database_Project_Report.pdf)
+- [Project report (English), editable Word](reports/Cinema_Management_Database_Project_Report.docx)
+- [Project report (Arabic), PDF](reports/Cinema_Management_Database_Project_Report_AR.pdf)
+- [Project report (Arabic), editable Word](reports/Cinema_Management_Database_Project_Report_AR.docx)
 
 ---
 
@@ -106,6 +151,48 @@ The password field is present for the university demo, but passwords are not val
 - مقارنة عروض السينمات وأسعار التذاكر، ومعرفة المقاعد المتاحة، وحجز المقعد وإلغاء الحجوزات المؤهلة.
 - تمكين الموظف من إضافة فيلم وجدولة عروضه حسب السينما والقاعة والفترة والتوقيت والسعر.
 - حفظ بيانات العملاء والمقاعد والعروض والحجوزات في Oracle.
+
+### تصميم قاعدة البيانات
+
+يستخدم التطبيق قاعدة بيانات Oracle علائقية. يمثّل كل مفهوم أساسي بجدول مستقل: `Cinemas` و`Employees` و`Cinema_Halls` و`Hall_Seats` و`Movies` و`Customers` و`Showtimes` و`Bookings`. تحدد المفاتيح الأساسية السجلات، وتربط المفاتيح الخارجية السجلات المرتبطة ببعضها. تظل Oracle المصدر المعتمد لكتالوج الأفلام المحلي وعمليات الحجز؛ ويُستخدم TMDB وMDBList لإثراء معلومات العرض والتقييمات فقط.
+
+### مخطط الكيانات والعلاقات (ER Diagram)
+
+يوثّق النموذج المفاهيمي بمخطط Chen. تمثل المستطيلات الكيانات، والمعينات العلاقات، والأشكال البيضاوية السمات. تشير السمات المسطّر تحتها إلى المفاتيح الأساسية، وتوضح التسميات بجانب العلاقات عدد السجلات المرتبطة.
+
+[عرض مخطط Chen لقاعدة بيانات إدارة السينما](ER%20Digram/cinema-management-chen-er-diagram.png)
+
+### العلاقات بين الجداول (Table Relationships)
+
+- يمكن للسينما الواحدة أن تضم عدة موظفين وعدة قاعات، بينما يتبع كل موظف وكل قاعة سينما واحدة.
+- يمكن للقاعة الواحدة أن تحتوي عدة مقاعد وأن تستضيف عدة عروض، ويتبع كل مقعد وكل عرض قاعة واحدة.
+- يمكن للفيلم الواحد أن تكون له عروض متعددة، بينما يخص كل عرض فيلمًا واحدًا في قاعة واحدة بموعد محدد.
+- يمكن للعميل إجراء حجوزات متعددة، ويمكن للعرض الواحد أن يضم حجوزات متعددة. ويشير كل حجز إلى مقعد في القاعة التي يُقام فيها العرض.
+- تُفرض علاقة المقعد بالعرض معًا حتى لا يستطيع الحجز استخدام مقعد من قاعة أخرى. وتسمح قاعدة فريدة بحجز نشط واحد فقط للمقعد نفسه في العرض ذاته. وتبقى الحجوزات الملغاة محفوظة كسجل تاريخي، مع تحرير المقعد.
+
+### خطوات التطبيع (Normalization Process)
+
+يتبع المخطط مبادئ التطبيع العلائقي لتقليل تكرار المعلومات ومشكلات تحديثها:
+
+1. **الصيغة الطبيعية الأولى (1NF):** يمثل كل صف سجلًا واحدًا، ويحتوي كل عمود قيمة مفردة. تُخزّن المقاعد والعروض كسجلات منفصلة بدل وضعها في قوائم داخل سجل السينما أو الفيلم.
+2. **الصيغة الطبيعية الثانية (2NF):** تصف السمات غير المفتاحية السجل الذي يحدده المفتاح الأساسي للجدول. وتُستخدم معرّفات مثل `Cinema_ID` و`Movie_ID` و`Showtime_ID` لإبقاء سمات كل كيان مرتبطة بسجله.
+3. **الصيغة الطبيعية الثالثة (3NF):** تُخزّن تفاصيل كل كيان في جدوله وتُربط الجداول بالمفاتيح. فمثلًا، يُخزّن اسم السينما في `Cinemas`، ويشير الموظف إلى السينما باستخدام `Cinema_ID`.
+
+يوجد حقلان في الحجوزات لأغراض سلامة العمليات: يحتفظ `Bookings.Ticket_Price` بالسعر وقت الحجز، ويُستخدم `Bookings.Hall_ID` ضمن مفتاح خارجي مركب للتأكد من أن المقعد يتبع قاعة العرض. يحافظ ذلك على تاريخ السعر ويمنع إسناد مقعد غير صحيح.
+
+##### استعلامات SQL في المشروع
+
+يرسل المتصفح الطلبات إلى واجهة Node.js البرمجية، ولا يتصل مباشرة بقاعدة Oracle. يستخدم الخادم مشغّل `oracledb` والدالة `connection.execute()` لتنفيذ SQL. تقتصر الأمثلة التالية على الصيغة الأساسية `SELECT * FROM` واستخدام `AS` لإعطاء اسم بديل للعمود:
+
+```sql
+SELECT * FROM Movies;
+SELECT * FROM Cinemas;
+SELECT * FROM Showtimes;
+
+SELECT Movie_Name AS Film_Title FROM Movies;
+SELECT Cinema_Name AS Cinema, City AS City_Name FROM Cinemas;
+SELECT Showtime_ID AS Screening_Number, Ticket_Price AS Ticket_Cost FROM Showtimes;
+```
 
 ### التقنيات
 
@@ -175,5 +262,7 @@ node seed-database.mjs
 ### مستندات المشروع
 
 - [مخطط Chen بصيغة SVG](ER%20Digram/cinema-management-chen-er-diagram.svg) · [PNG](ER%20Digram/cinema-management-chen-er-diagram.png)
-- [تقرير المشروع بالإنجليزية](reports/Cinema_Management_Database_Project_Report.pdf)
-- [تقرير المشروع بالعربية](reports/Cinema_Management_Database_Project_Report_AR.pdf)
+- [تقرير المشروع بالإنجليزية، PDF](reports/Cinema_Management_Database_Project_Report.pdf)
+- [تقرير المشروع بالإنجليزية، Word قابل للتعديل](reports/Cinema_Management_Database_Project_Report.docx)
+- [تقرير المشروع بالعربية، PDF](reports/Cinema_Management_Database_Project_Report_AR.pdf)
+- [تقرير المشروع بالعربية، Word قابل للتعديل](reports/Cinema_Management_Database_Project_Report_AR.docx)
